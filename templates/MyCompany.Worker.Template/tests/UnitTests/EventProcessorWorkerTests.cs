@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using WorkerService.Application.Interfaces;
-using WorkerService.Application.Services;
+using WorkerService.Infrastructure.EventBus;
 using WorkerService.Domain.Events;
 using WorkerService.Workers;
 using Xunit;

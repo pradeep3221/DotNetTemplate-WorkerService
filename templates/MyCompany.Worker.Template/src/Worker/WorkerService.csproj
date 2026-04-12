@@ -4,7 +4,7 @@
     <RootNamespace>WorkerService</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefineConstants>$(DefineConstants);UseSerilog;UseScheduledJobs;UseQueueConsumer;UseEventProcessing;UseEtlPipeline</DefineConstants>
+    <DefineConstants>$(DefineConstants);UseSerilog;UseScheduledJobs;UseQueueConsumer;UseEventProcessing;UseEtlPipeline;UseInMemoryInput;UseDatabaseInput;UseFileInput;UseHttpInput;UseInMemoryOutput;UseDatabaseOutput;UseFileOutput;UseHttpOutput;UseDatabase;UseInMemoryQueue;UseRabbitMqQueue;UseServiceBusQueue;UseInMemoryEvents;UseRabbitMqEvents;UseKafkaEvents;UseServiceBusEvents</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Application\**\*.cs" Link="Application\%(RecursiveDir)%(Filename)%(Extension)" />
@@ -26,6 +26,21 @@
 <!--#endif -->
 <!--#if (UseEtlPipeline) -->
     <PackageReference Include="System.Threading.Tasks.Dataflow" Version="9.0.0" />
+<!--#endif -->
+<!--#if (UseDatabase) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
+<!--#endif -->
+<!--#if (UseHttpInput || UseHttpOutput) -->
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
+<!--#endif -->
+<!--#if (UseRabbitMqQueue || UseRabbitMqEvents) -->
+    <PackageReference Include="RabbitMQ.Client" Version="7.0.0" />
+<!--#endif -->
+<!--#if (UseServiceBusQueue || UseServiceBusEvents) -->
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
+<!--#endif -->
+<!--#if (UseKafkaEvents) -->
+    <PackageReference Include="Confluent.Kafka" Version="2.6.1" />
 <!--#endif -->
   </ItemGroup>
 </Project>

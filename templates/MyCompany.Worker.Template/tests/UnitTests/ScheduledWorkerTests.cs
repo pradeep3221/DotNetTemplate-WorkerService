@@ -4,7 +4,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using WorkerService.Application.Interfaces;
 using WorkerService.Application.Services;
-using WorkerService.Infrastructure.Repositories;
+using WorkerService.Domain.Models;
+using WorkerService.Infrastructure.Input;
+using WorkerService.Infrastructure.Output;
 using WorkerService.Workers;
 using Xunit;
 
@@ -15,11 +17,13 @@ public class ScheduledWorkerTests
     [Fact]
     public async Task ExecuteAsync_ShouldProcessPendingItems()
     {
-        // Arrange — share a singleton repo so we can observe side effects
-        var repo = new InMemoryRepository();
+        // Arrange — share a singleton input source so we can observe side effects
+        var inputSource = new InMemoryInputSource();
+        var outputSink = new InMemoryOutputSink();
 
         var services = new ServiceCollection();
-        services.AddSingleton<IRepository>(repo);
+        services.AddSingleton<IInputSource<MyEntity>>(inputSource);
+        services.AddSingleton<IOutputSink<MyEntity>>(outputSink);
         services.AddScoped<IJobService, JobService>();
         services.Configure<WorkerSettings>(o =>
         {
@@ -43,7 +47,7 @@ public class ScheduledWorkerTests
         await worker.StopAsync(CancellationToken.None);
 
         // Assert — items should have been processed
-        var remaining = await repo.GetPendingItemsAsync(50, CancellationToken.None);
+        var remaining = await inputSource.ReadBatchAsync(50, CancellationToken.None);
         Assert.Empty(remaining);
     }
 }

@@ -1,5 +1,5 @@
 using Xunit;
-using WorkerService.Application.Services;
+using WorkerService.Infrastructure.EventBus;
 using WorkerService.Domain.Events;
 
 namespace WorkerService.Tests.UnitTests;

@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <DefineConstants>$(DefineConstants);UseSerilog;UseScheduledJobs;UseQueueConsumer;UseEventProcessing;UseEtlPipeline</DefineConstants>
+    <DefineConstants>$(DefineConstants);UseSerilog;UseScheduledJobs;UseQueueConsumer;UseEventProcessing;UseEtlPipeline;UseInMemoryInput;UseDatabaseInput;UseFileInput;UseHttpInput;UseInMemoryOutput;UseDatabaseOutput;UseFileOutput;UseHttpOutput;UseDatabase;UseInMemoryQueue;UseRabbitMqQueue;UseServiceBusQueue;UseInMemoryEvents;UseRabbitMqEvents;UseKafkaEvents;UseServiceBusEvents</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Fixtures\**\*.cs" Link="Fixtures\%(RecursiveDir)%(Filename)%(Extension)" />

@@ -1,9 +1,9 @@
-#if (UseEventProcessing)
+#if (UseInMemoryEvents)
 using System.Threading.Channels;
 using WorkerService.Application.Interfaces;
 using WorkerService.Domain.Events;
 
-namespace WorkerService.Application.Services;
+namespace WorkerService.Infrastructure.EventBus;
 
 public class InMemoryEventBus : IEventBus
 {

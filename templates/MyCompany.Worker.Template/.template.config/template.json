@@ -59,6 +59,98 @@
       ],
       "defaultValue": "All"
     },
+    "InputSource": {
+      "type": "parameter",
+      "description": "The input source for reading data.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "InMemory",
+          "description": "In-memory seeded data (demo/prototype)"
+        },
+        {
+          "choice": "Database",
+          "description": "SQL Server via Entity Framework Core"
+        },
+        {
+          "choice": "FileSystem",
+          "description": "JSON file on disk"
+        },
+        {
+          "choice": "RestApi",
+          "description": "External REST API via HttpClient"
+        }
+      ],
+      "defaultValue": "InMemory"
+    },
+    "OutputSink": {
+      "type": "parameter",
+      "description": "The output sink for writing processed data.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "InMemory",
+          "description": "In-memory (marks entities processed by reference)"
+        },
+        {
+          "choice": "Database",
+          "description": "SQL Server via Entity Framework Core"
+        },
+        {
+          "choice": "FileSystem",
+          "description": "JSON file on disk"
+        },
+        {
+          "choice": "RestApi",
+          "description": "External REST API via HttpClient"
+        }
+      ],
+      "defaultValue": "InMemory"
+    },
+    "MessageBroker": {
+      "type": "parameter",
+      "description": "The message broker for the queue consumer worker.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "InMemory",
+          "description": "In-memory Channel<T> queue"
+        },
+        {
+          "choice": "RabbitMQ",
+          "description": "RabbitMQ message broker"
+        },
+        {
+          "choice": "AzureServiceBus",
+          "description": "Azure Service Bus queue"
+        }
+      ],
+      "defaultValue": "InMemory"
+    },
+    "EventBroker": {
+      "type": "parameter",
+      "description": "The event broker for the event processing worker.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "InMemory",
+          "description": "In-memory Channel<T> event bus"
+        },
+        {
+          "choice": "RabbitMQ",
+          "description": "RabbitMQ with fanout exchange"
+        },
+        {
+          "choice": "Kafka",
+          "description": "Apache Kafka topic"
+        },
+        {
+          "choice": "AzureServiceBus",
+          "description": "Azure Service Bus topics and subscriptions"
+        }
+      ],
+      "defaultValue": "InMemory"
+    },
     "Logging": {
       "type": "parameter",
       "description": "Logging framework to use.",
@@ -129,6 +221,70 @@
       "type": "computed",
       "value": "(WorkerType == \"All\" || WorkerType == \"EtlPipeline\")"
     },
+    "UseInMemoryInput": {
+      "type": "computed",
+      "value": "(InputSource == \"InMemory\")"
+    },
+    "UseDatabaseInput": {
+      "type": "computed",
+      "value": "(InputSource == \"Database\")"
+    },
+    "UseFileInput": {
+      "type": "computed",
+      "value": "(InputSource == \"FileSystem\")"
+    },
+    "UseHttpInput": {
+      "type": "computed",
+      "value": "(InputSource == \"RestApi\")"
+    },
+    "UseInMemoryOutput": {
+      "type": "computed",
+      "value": "(OutputSink == \"InMemory\")"
+    },
+    "UseDatabaseOutput": {
+      "type": "computed",
+      "value": "(OutputSink == \"Database\")"
+    },
+    "UseFileOutput": {
+      "type": "computed",
+      "value": "(OutputSink == \"FileSystem\")"
+    },
+    "UseHttpOutput": {
+      "type": "computed",
+      "value": "(OutputSink == \"RestApi\")"
+    },
+    "UseDatabase": {
+      "type": "computed",
+      "value": "(InputSource == \"Database\" || OutputSink == \"Database\")"
+    },
+    "UseInMemoryQueue": {
+      "type": "computed",
+      "value": "(MessageBroker == \"InMemory\")"
+    },
+    "UseRabbitMqQueue": {
+      "type": "computed",
+      "value": "(MessageBroker == \"RabbitMQ\")"
+    },
+    "UseServiceBusQueue": {
+      "type": "computed",
+      "value": "(MessageBroker == \"AzureServiceBus\")"
+    },
+    "UseInMemoryEvents": {
+      "type": "computed",
+      "value": "(EventBroker == \"InMemory\")"
+    },
+    "UseRabbitMqEvents": {
+      "type": "computed",
+      "value": "(EventBroker == \"RabbitMQ\")"
+    },
+    "UseKafkaEvents": {
+      "type": "computed",
+      "value": "(EventBroker == \"Kafka\")"
+    },
+    "UseServiceBusEvents": {
+      "type": "computed",
+      "value": "(EventBroker == \"AzureServiceBus\")"
+    },
     "UseXUnit": {
       "type": "computed",
       "value": "(TestingFramework == \"xUnit\")"
@@ -166,6 +322,60 @@
           ]
         },
         {
+          "condition": "(!UseInMemoryInput)",
+          "exclude": [
+            "src/Infrastructure/Input/InMemoryInputSource.cs"
+          ]
+        },
+        {
+          "condition": "(!UseDatabaseInput)",
+          "exclude": [
+            "src/Infrastructure/Input/DatabaseInputSource.cs"
+          ]
+        },
+        {
+          "condition": "(!UseFileInput)",
+          "exclude": [
+            "src/Infrastructure/Input/FileInputSource.cs"
+          ]
+        },
+        {
+          "condition": "(!UseHttpInput)",
+          "exclude": [
+            "src/Infrastructure/Input/HttpApiInputSource.cs"
+          ]
+        },
+        {
+          "condition": "(!UseInMemoryOutput)",
+          "exclude": [
+            "src/Infrastructure/Output/InMemoryOutputSink.cs"
+          ]
+        },
+        {
+          "condition": "(!UseDatabaseOutput)",
+          "exclude": [
+            "src/Infrastructure/Output/DatabaseOutputSink.cs"
+          ]
+        },
+        {
+          "condition": "(!UseFileOutput)",
+          "exclude": [
+            "src/Infrastructure/Output/FileOutputSink.cs"
+          ]
+        },
+        {
+          "condition": "(!UseHttpOutput)",
+          "exclude": [
+            "src/Infrastructure/Output/HttpApiOutputSink.cs"
+          ]
+        },
+        {
+          "condition": "(!UseDatabase)",
+          "exclude": [
+            "src/Infrastructure/Persistence/**"
+          ]
+        },
+        {
           "condition": "(!UseScheduledJobs)",
           "exclude": [
             "src/Worker/Workers/ScheduledWorker.cs"
@@ -180,14 +390,56 @@
           ]
         },
         {
+          "condition": "(UseQueueConsumer && !UseInMemoryQueue)",
+          "exclude": [
+            "src/Infrastructure/Queue/BackgroundTaskQueue.cs"
+          ]
+        },
+        {
+          "condition": "(UseQueueConsumer && !UseRabbitMqQueue)",
+          "exclude": [
+            "src/Infrastructure/Queue/RabbitMqTaskQueue.cs"
+          ]
+        },
+        {
+          "condition": "(UseQueueConsumer && !UseServiceBusQueue)",
+          "exclude": [
+            "src/Infrastructure/Queue/ServiceBusTaskQueue.cs"
+          ]
+        },
+        {
           "condition": "(!UseEventProcessing)",
           "exclude": [
             "src/Worker/Workers/EventProcessorWorker.cs",
             "src/Application/Interfaces/IEventBus.cs",
             "src/Application/Interfaces/IEventHandler.cs",
-            "src/Application/Services/InMemoryEventBus.cs",
             "src/Domain/Events/OrderPlacedEvent.cs",
-            "src/Infrastructure/EventHandlers/**"
+            "src/Infrastructure/EventHandlers/**",
+            "src/Infrastructure/EventBus/**"
+          ]
+        },
+        {
+          "condition": "(UseEventProcessing && !UseInMemoryEvents)",
+          "exclude": [
+            "src/Infrastructure/EventBus/InMemoryEventBus.cs"
+          ]
+        },
+        {
+          "condition": "(UseEventProcessing && !UseRabbitMqEvents)",
+          "exclude": [
+            "src/Infrastructure/EventBus/RabbitMqEventBus.cs"
+          ]
+        },
+        {
+          "condition": "(UseEventProcessing && !UseKafkaEvents)",
+          "exclude": [
+            "src/Infrastructure/EventBus/KafkaEventBus.cs"
+          ]
+        },
+        {
+          "condition": "(UseEventProcessing && !UseServiceBusEvents)",
+          "exclude": [
+            "src/Infrastructure/EventBus/ServiceBusEventBus.cs"
           ]
         },
         {

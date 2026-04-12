@@ -33,8 +33,9 @@ public class PipelineWorker : BackgroundService
             try
             {
                 using var scope = _scopeFactory.CreateScope();
-                var repository = scope.ServiceProvider.GetRequiredService<IRepository>();
-                var items = await repository.GetPendingItemsAsync(_settings.BatchSize, stoppingToken);
+                var inputSource = scope.ServiceProvider.GetRequiredService<IInputSource<MyEntity>>();
+                var outputSink = scope.ServiceProvider.GetRequiredService<IOutputSink<MyEntity>>();
+                var items = await inputSource.ReadBatchAsync(_settings.BatchSize, stoppingToken);
                 var batch = items.ToList();
 
                 if (batch.Count > 0)
@@ -51,7 +52,7 @@ public class PipelineWorker : BackgroundService
                         async (item, ct) =>
                         {
                             var pipelineBuilder = scope.ServiceProvider.GetRequiredService<IPipelineBuilder<MyEntity>>();
-                            await RunPipelineForItemAsync(pipelineBuilder, repository, item, ct);
+                            await RunPipelineForItemAsync(pipelineBuilder, outputSink, item, ct);
                         });
                 }
             }
@@ -72,7 +73,7 @@ public class PipelineWorker : BackgroundService
 
     private async Task RunPipelineForItemAsync(
         IPipelineBuilder<MyEntity> pipelineBuilder,
-        IRepository repository,
+        IOutputSink<MyEntity> outputSink,
         MyEntity item,
         CancellationToken ct)
     {
@@ -92,7 +93,7 @@ public class PipelineWorker : BackgroundService
             }, "Transform")
             .AddStep(async (ctx, token) =>
             {
-                await repository.MarkAsProcessedAsync(ctx.Data.Id, token);
+                await outputSink.WriteAsync(ctx.Data, token);
                 return ctx;
             }, "Load")
             .Build();

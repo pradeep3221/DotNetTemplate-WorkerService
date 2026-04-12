@@ -1,4 +1,4 @@
-#if (UseQueueConsumer)
+#if (UseInMemoryQueue)
 using System.Threading.Channels;
 using WorkerService.Application.Interfaces;
 

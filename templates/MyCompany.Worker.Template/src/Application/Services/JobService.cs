@@ -9,16 +9,18 @@ namespace WorkerService.Application.Services;
 
 public class JobService : IJobService, IDisposable
 {
-    private readonly IRepository _repository;
+    private readonly IInputSource<MyEntity> _inputSource;
+    private readonly IOutputSink<MyEntity> _outputSink;
     private readonly ILogger<JobService> _logger;
     private readonly SemaphoreSlim _semaphore;
     private readonly int _batchSize;
     private readonly int _maxRetries;
     private readonly int _retryBaseDelayMs;
 
-    public JobService(IRepository repository, ILogger<JobService> logger, IOptions<WorkerSettings> settings)
+    public JobService(IInputSource<MyEntity> inputSource, IOutputSink<MyEntity> outputSink, ILogger<JobService> logger, IOptions<WorkerSettings> settings)
     {
-        _repository = repository;
+        _inputSource = inputSource;
+        _outputSink = outputSink;
         _logger = logger;
         _semaphore = new SemaphoreSlim(settings.Value.MaxConcurrency);
         _batchSize = settings.Value.BatchSize;
@@ -28,7 +30,7 @@ public class JobService : IJobService, IDisposable
 
     public async Task RunJobsAsync(CancellationToken cancellationToken)
     {
-        var items = await _repository.GetPendingItemsAsync(_batchSize, cancellationToken);
+        var items = await _inputSource.ReadBatchAsync(_batchSize, cancellationToken);
         var batch = items.ToList();
 
         if (batch.Count == 0)
@@ -66,7 +68,7 @@ public class JobService : IJobService, IDisposable
     {
         _logger.LogInformation("Processing item {ItemId}", item.Id);
         await Task.Delay(500, token); // Simulate async I/O
-        await _repository.MarkAsProcessedAsync(item.Id, token);
+        await _outputSink.WriteAsync(item, token);
     }
 
     public void Dispose()
