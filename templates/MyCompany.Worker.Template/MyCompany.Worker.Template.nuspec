@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>MyCompany.Worker.Template</id>
+    <version>1.0.0</version>
+    <title>Worker Service Clean Architecture Template</title>
+    <authors>MyCompany</authors>
+    <description>A .NET Worker Service template following Clean Architecture principles with async-safe defaults for background processing, queue consumers, schedulers, or data sync jobs.</description>
+    <license type="expression">MIT</license>
+    <packageTypes>
+      <packageType name="Template" />
+    </packageTypes>
+    <tags>dotnet-new;templates;worker-service;background-service;clean-architecture</tags>
+  </metadata>
+  <contentFiles>
+    <files include="**/*" exclude="**/bin/**;**/obj/**;**/.vs/**" />
+  </contentFiles>
+</package>

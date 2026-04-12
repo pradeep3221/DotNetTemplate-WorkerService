@@ -1,0 +1,224 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MyCompany",
+  "classifications": [
+    "Worker Service",
+    "Background Service",
+    "Clean Architecture",
+    ".NET"
+  ],
+  "identity": "MyCompany.Worker.Template",
+  "name": "Worker Service (Clean Architecture) - Configurable",
+  "shortName": "worker-clean",
+  "description": "A .NET Worker Service template following Clean Architecture principles with configurable worker types: scheduled jobs, queue consumers, event processing, and ETL pipelines.",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "WorkerService",
+  "preferNameDirectory": true,
+  "symbols": {
+    "Framework": {
+      "type": "parameter",
+      "description": "The target framework for the project.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "net9.0",
+          "description": "Target .NET 9"
+        }
+      ],
+      "defaultValue": "net9.0",
+      "replaces": "net9.0"
+    },
+    "WorkerType": {
+      "type": "parameter",
+      "description": "The type of worker to include.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "All",
+          "description": "Include all worker types (Scheduled, Queue, Event, Pipeline)"
+        },
+        {
+          "choice": "Scheduled",
+          "description": "Timed/scheduled background job worker"
+        },
+        {
+          "choice": "QueueConsumer",
+          "description": "Queue consumer worker using Channel<T>"
+        },
+        {
+          "choice": "EventProcessor",
+          "description": "Event processing worker with in-memory event bus"
+        },
+        {
+          "choice": "EtlPipeline",
+          "description": "ETL pipeline worker using TPL Dataflow (Pipe-and-Filter)"
+        }
+      ],
+      "defaultValue": "All"
+    },
+    "Logging": {
+      "type": "parameter",
+      "description": "Logging framework to use.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "Serilog",
+          "description": "Structured logging with Serilog"
+        },
+        {
+          "choice": "Default",
+          "description": "Built-in .NET logging"
+        }
+      ],
+      "defaultValue": "Serilog"
+    },
+    "TestingFramework": {
+      "type": "parameter",
+      "description": "The testing framework to use.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "xUnit",
+          "description": "xUnit testing framework"
+        },
+        {
+          "choice": "NUnit",
+          "description": "NUnit testing framework"
+        }
+      ],
+      "defaultValue": "xUnit"
+    },
+    "IncludeDocker": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include Dockerfile"
+    },
+    "IncludeGitHubActions": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include GitHub Actions CI/CD workflow"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "If specified, skips the automatic restore of the project on create.",
+      "defaultValue": "false"
+    },
+    "UseSerilog": {
+      "type": "computed",
+      "value": "(Logging == \"Serilog\")"
+    },
+    "UseScheduledJobs": {
+      "type": "computed",
+      "value": "(WorkerType == \"All\" || WorkerType == \"Scheduled\")"
+    },
+    "UseQueueConsumer": {
+      "type": "computed",
+      "value": "(WorkerType == \"All\" || WorkerType == \"QueueConsumer\")"
+    },
+    "UseEventProcessing": {
+      "type": "computed",
+      "value": "(WorkerType == \"All\" || WorkerType == \"EventProcessor\")"
+    },
+    "UseEtlPipeline": {
+      "type": "computed",
+      "value": "(WorkerType == \"All\" || WorkerType == \"EtlPipeline\")"
+    },
+    "UseXUnit": {
+      "type": "computed",
+      "value": "(TestingFramework == \"xUnit\")"
+    },
+    "UseNUnit": {
+      "type": "computed",
+      "value": "(TestingFramework == \"NUnit\")"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "MyCompany.Worker.Template.nuspec"
+          ]
+        },
+        {
+          "condition": "(!IncludeDocker)",
+          "exclude": [
+            "Dockerfile",
+            ".dockerignore"
+          ]
+        },
+        {
+          "condition": "(!IncludeGitHubActions)",
+          "exclude": [
+            ".github/**"
+          ]
+        },
+        {
+          "condition": "(!UseSerilog)",
+          "exclude": [
+            "src/Infrastructure/Logging/**"
+          ]
+        },
+        {
+          "condition": "(!UseScheduledJobs)",
+          "exclude": [
+            "src/Worker/Workers/ScheduledWorker.cs"
+          ]
+        },
+        {
+          "condition": "(!UseQueueConsumer)",
+          "exclude": [
+            "src/Worker/Workers/QueueConsumerWorker.cs",
+            "src/Application/Interfaces/IBackgroundTaskQueue.cs",
+            "src/Infrastructure/Queue/**"
+          ]
+        },
+        {
+          "condition": "(!UseEventProcessing)",
+          "exclude": [
+            "src/Worker/Workers/EventProcessorWorker.cs",
+            "src/Application/Interfaces/IEventBus.cs",
+            "src/Application/Interfaces/IEventHandler.cs",
+            "src/Application/Services/InMemoryEventBus.cs",
+            "src/Domain/Events/OrderPlacedEvent.cs",
+            "src/Infrastructure/EventHandlers/**"
+          ]
+        },
+        {
+          "condition": "(!UseEtlPipeline)",
+          "exclude": [
+            "src/Worker/Workers/PipelineWorker.cs",
+            "src/Application/Interfaces/Pipeline/**",
+            "src/Application/Services/Pipeline/**",
+            "src/Domain/Models/PipelineContext.cs"
+          ]
+        },
+        {
+          "condition": "(!UseEventProcessing && !UseEtlPipeline)",
+          "exclude": [
+            "src/Domain/Events/IntegrationEvent.cs"
+          ]
+        }
+      ]
+    }
+  ],
+  "postActions": [
+    {
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
+}
