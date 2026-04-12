@@ -2,6 +2,14 @@
 
 A production-ready .NET 9 Worker Service template using Clean Architecture and configurable worker patterns.
 
+## AI Toolkit Guide
+
+For AI Toolkit setup, agent usage, and worker prompt examples, see:
+
+- `.aitk/QUICKSTART.md`
+- `.aitk/README.md`
+- `.aitk/examples/example-prompts.md`
+
 ## What This Template Supports
 
 - Worker patterns: `Scheduled`, `QueueConsumer`, `EventProcessor`, `EtlPipeline`, or `All`

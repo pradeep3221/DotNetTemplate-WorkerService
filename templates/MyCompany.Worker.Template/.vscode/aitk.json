@@ -1,0 +1,16 @@
+{
+  "agents": [
+    {
+      "name": "WorkerTemplateScaffoldAgent",
+      "path": ".aitk/agents/worker-template-scaffold-agent.json"
+    },
+    {
+      "name": "WorkerParameterAdvisorAgent",
+      "path": ".aitk/agents/worker-parameter-advisor-agent.json"
+    },
+    {
+      "name": "WorkerValidationAgent",
+      "path": ".aitk/agents/worker-validation-agent.json"
+    }
+  ]
+}
